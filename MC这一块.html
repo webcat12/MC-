@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MC这一块</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0b0b1a;
+            color: #e0e0ff;
+            font-family: "Microsoft YaHei", sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+        }
+        .title {
+            font-size: 52px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #9d7dff;
+        }
+        .desc {
+            font-size: 20px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="title">MC这一块</div>
+    <div class="desc">欢迎来到MC这一块群网站</div>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MC这一块 - MC资源分享站</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
+body{background:#0c0c1a;color:#e6e6ff;min-height:100vh;padding-bottom:60px}
+.header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:#14142a;position:sticky;top:0;z-index:10}
+.logo{font-size:22px;color:#a89cff;font-weight:bold}
+.upload-btn{background:#7f6dff;color:white;border:none;padding:10px 16px;border-radius:8px;font-weight:bold}
+.container{max-width:900px;margin:0 auto;padding:20px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;margin:20px 0;gap:10px}
+.tab{padding:12px;background:#14142a;border-radius:8px;text-align:center;cursor:pointer}
+.tab.active{background:#7f6dff}
+.card{background:#14142a;border-radius:12px;padding:20px;margin-bottom:20px}
+h3{color:#c0b8ff;margin-bottom:15px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:none;margin:8px 0;background:#1c1c3a;color:white;font-size:16px}
+button{cursor-pointer}
+.file-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.item-card{background:#1c1c3a;border-radius:10px;overflow:hidden}
+.item-img{width:100%;height:110px;object-fit:cover;background:#101025;color:#aaa;display:flex;align-items:center;justify-content:center}
+.item-info{padding:12px}
+.item-name{font-weight:bold;color:#e6e6ff;margin-bottom:4px}
+.stars{color:#ffb039;margin-bottom:4px}
+.btn{width:100%;background:#7f6dff;color:white;border:none;padding:8px;border-radius:6px;margin-top:8px}
+.upload-modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);display:none;justify-content:center;align-items:center;padding:20px;z-index:99}
+.upload-box{background:#14142a;border-radius:12px;padding:20px;width:100%;max-width:450px}
+.close{text-align:right;margin-bottom:10px}
+.close button{background:none;border:none;color:white;font-size:16px}
+.detail{display:none}
+.comment{background:#1c1c3a;padding:10px;border-radius:8px;margin:8px 0}
+.comment-user{color:#a89cff;font-size:14px}
+.comment-text{margin-top:4px}
+.star-input{display:flex;gap:8px;font-size:20px;cursor:pointer;margin:8px 0}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="logo">MC这一块</div>
+  <button class="upload-btn" onclick="openUpload()">上传资源</button>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('mod')">MOD</div>
+    <div class="tab" onclick="switchTab('光影')">光影</div>
+    <div class="tab" onclick="switchTab('资源包')">资源包</div>
+  </div>
+
+  <!-- 列表页 -->
+  <div id="listView">
+    <div class="card"><h3>资源列表</h3><div id="fileList" class="file-grid"></div></div>
+  </div>
+
+  <!-- 详情页 -->
+  <div id="detailView" class="detail">
+    <div class="card">
+      <button onclick="backToList()" style="margin-bottom:10px">← 返回</button>
+      <img id="detailImg" class="item-img" style="height:200px">
+      <h2 id="detailName" style="margin:10px 0"></h2>
+      <div id="detailRemark" style="color:#aaa"></div>
+      <div class="stars" id="detailScore"></div>
+      <input type="password" id="detailPwd" placeholder="输入下载密码">
+      <button class="btn" onclick="detailDownload()">下载</button>
+    </div>
+
+    <div class="card">
+      <h3>评分 & 评论</h3>
+      <div class="star-input" id="starInput">
+        <span onclick="setStar(1)">★</span>
+        <span onclick="setStar(2)">★</span>
+        <span onclick="setStar(3)">★</span>
+        <span onclick="setStar(4)">★</span>
+        <span onclick="setStar(5)">★</span>
+      </div>
+      <textarea id="commentInput" placeholder="写下你的评论…" rows="2"></textarea>
+      <button class="btn" onclick="postComment()">发布</button>
+      <div id="commentList" style="margin-top:20px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 上传弹窗 -->
+<div class="upload-modal" id="uploadModal">
+  <div class="upload-box">
+    <div class="close"><button onclick="closeUpload()">×</button></div>
+    <h3>上传资源</h3>
+    <input type="file" id="fileInput">
+    <input type="file" id="imgInput" accept="image/*">
+    <input type="text" placeholder="资源名称" id="uploadName">
+    <input type="text" placeholder="备注介绍" id="uploadRemark">
+    <input type="password" placeholder="下载密码" id="uploadPwd">
+    <select id="uploadType">
+      <option value="mod">MOD</option>
+      <option value="光影">光影</option>
+      <option value="资源包">资源包</option>
+    </select>
+    <button class="btn" onclick="uploadFile()">上传并审核</button>
+  </div>
+</div>
+
+<script>
+let currentTab = 'mod';
+let currentFileId = null;
+let userStar = 0;
+
+let files = JSON.parse(localStorage.getItem("subspaceFiles")) || [];
+
+function openUpload(){uploadModal.style.display="flex"}
+function closeUpload(){uploadModal.style.display="none"}
+
+function autoCheck(file){
+  const maxSize = 50;
+  const mb = file.size / 1024 / 1024;
+  if(mb>maxSize){alert("文件超过50MB，自动审核不通过");return false}
+  const exist = files.some(f=>f.origName===file.name);
+  if(exist){alert("文件已存在，禁止重复");return false}
+  return true
+}
+
+function uploadFile(){
+  const file = fileInput.files[0];
+  const img = imgInput.files[0];
+  const name = uploadName.value;
+  const remark = uploadRemark.value;
+  const pwd = uploadPwd.value;
+  const type = uploadType.value;
+  if(!file||!name||!pwd){alert("请填完整");return}
+  if(!autoCheck(file))return;
+  const reader = new FileReader();
+  reader.onload=e=>{
+    const imgReader = new FileReader();
+    imgReader.onload=ie=>{
+      files.unshift({
+        id:Date.now(),name,remark,pwd,type,
+        url:e.target.result,
+        img:img?ie.target.result:null,
+        origName:file.name,
+        score:0,scoreCount:0,
+        comments:[]
+      });
+      localStorage.setItem("subspaceFiles",JSON.stringify(files));
+      alert("上传成功 ✅");
+      closeUpload();renderList();
+    };
+    img?imgReader.readAsDataURL(img):imgReader.onload(null);
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderList(){
+  const list = files.filter(f=>f.type===currentTab);
+  fileList.innerHTML = "";
+  list.forEach(f=>{
+    const avg = f.scoreCount ? (f.score/f.scoreCount).toFixed(1) : "无";
+    fileList.innerHTML += `
+    <div class="item-card" onclick="openDetail(${f.id})">
+      <img class="item-img" src="${f.img||''}" onerror="this.innerText='${f.name}'">
+      <div class="item-info">
+        <div class="item-name">${f.name}</div>
+        <div class="stars">★ ${avg}</div>
+        <button class="btn" onclick="event.stopPropagation();openDetail(${f.id})">查看</button>
+      </div>
+    </div>`;
+  });
+}
+
+function switchTab(t){currentTab=t;
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab')[['mod','光影','资源包'].indexOf(t)].classList.add('active');
+  renderList();
+}
+
+function openDetail(id){
+  currentFileId = id;
+  const f = files.find(x=>x.id===id);
+  if(!f)return;
+  listView.style.display="none";
+  detailView.style.display="block";
+  detailImg.src = f.img||'';
+  detailImg.onerror = function(){this.innerText=f.name;this.style.background='#1c1c3a'}
+  detailName.innerText = f.name;
+  detailRemark.innerText = f.remark||'无介绍';
+  const avg = f.scoreCount ? (f.score/f.scoreCount).toFixed(1) : "无评分";
+  detailScore.innerText = "评分：" + avg;
+  renderComments();
+}
+
+function backToList(){
+  listView.style.display="block";
+  detailView.style.display="none";
+  userStar=0;
+}
+
+function setStar(s){userStar=s;alert("已选"+s+"星");}
+function postComment(){
+  const f = files.find(x=>x.id===currentFileId);
+  const txt = commentInput.value.trim();
+  if(!txt)return;
+  if(userStar<1){alert("请评分");return}
+  f.comments.unshift({text:txt,star:userStar,time:new Date().toLocaleString()});
+  f.score += userStar;
+  f.scoreCount +=1;
+  localStorage.setItem("subspaceFiles",JSON.stringify(files));
+  commentInput.value="";userStar=0;
+  renderComments();
+}
+
+function renderComments(){
+  const f = files.find(x=>x.id===currentFileId);
+  commentList.innerHTML = f.comments.map(c=>`
+  <div class="comment">
+    <div class="comment-user">★${c.star} · ${c.time}</div>
+    <div class="comment-text">${c.text}</div>
+  </div>`).join('');
+}
+
+function detailDownload(){
+  const f = files.find(x=>x.id===currentFileId);
+  if(detailPwd.value!==f.pwd){alert("密码错误");return}
+  fetch(f.url).then(r=>r.blob()).then(b=>{
+    const a = document.createElement("a");
+    a.href=URL.createObjectURL(b);
+    a.download=f.name;
+    a.click();
+  });
+}
+
+renderList();
+</script>
+</body>
+</html>
